@@ -4,14 +4,31 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
+import type { Role } from "@/lib/auth";
+
 type MenuItem = { href: string; label: string };
-type MenuGroup = { label: string; icon: string; href?: string; children?: MenuItem[] };
+type MenuGroup = {
+  label: string;
+  icon: string;
+  href?: string;
+  children?: MenuItem[];
+  adminOnly?: boolean;
+};
 
 const MENU: MenuGroup[] = [
-  { label: "Dashboard", icon: "📊", href: "/dashboard" },
+  { label: "Dashboard", icon: "📊", href: "/dashboard", adminOnly: true },
+  {
+    label: "Transaksi",
+    icon: "🧾",
+    children: [
+      { href: "/dashboard/transaksi/new", label: "Buat Transaksi" },
+      { href: "/dashboard/transaksi", label: "List Transaksi" },
+    ],
+  },
   {
     label: "Produk",
     icon: "☕",
+    adminOnly: true,
     children: [
       { href: "/dashboard/products/new", label: "Tambah Produk" },
       { href: "/dashboard/products", label: "List Produk" },
@@ -20,11 +37,13 @@ const MENU: MenuGroup[] = [
   {
     label: "Category",
     icon: "🔖",
+    adminOnly: true,
     children: [
       { href: "/dashboard/category/new", label: "Tambah Kategori" },
       { href: "/dashboard/category", label: "List Category" },
     ],
   },
+  { label: "Kelola User", icon: "👥", href: "/dashboard/users", adminOnly: true },
 ];
 
 const itemClass = (active: boolean) =>
@@ -32,12 +51,13 @@ const itemClass = (active: boolean) =>
     active ? "bg-amber-100 text-amber-900" : "text-slate-600 hover:bg-slate-100"
   }`;
 
-export function Nav() {
+export function Nav({ role }: { role: Role }) {
   const pathname = usePathname();
+  const menu = MENU.filter((g) => !g.adminOnly || role === "admin");
 
   return (
     <nav className="flex flex-col gap-1">
-      {MENU.map((group) =>
+      {menu.map((group) =>
         group.children ? (
           <NavGroup key={group.label} group={group} pathname={pathname} />
         ) : (

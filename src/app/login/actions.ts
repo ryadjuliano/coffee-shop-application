@@ -34,12 +34,12 @@ export async function login(
     .eq("id", data.user.id)
     .maybeSingle();
 
-  if (profile?.role !== "admin" || !profile.is_active) {
+  if (!profile || !profile.is_active || !["admin", "kasir"].includes(profile.role)) {
     await supabase.auth.signOut();
-    return { email, error: "Akun ini tidak punya akses admin." };
+    return { email, error: "Akun ini tidak aktif atau belum terdaftar sebagai staf." };
   }
 
-  redirect("/dashboard");
+  redirect(profile.role === "admin" ? "/dashboard" : "/dashboard/transaksi/new");
 }
 
 export async function logout() {

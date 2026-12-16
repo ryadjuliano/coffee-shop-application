@@ -35,14 +35,16 @@ export async function updateSession(request: NextRequest) {
   const isDashboard = pathname.startsWith("/dashboard");
   const isLogin = pathname === "/login";
 
-  let isAdmin = false;
+  let role: "admin" | "kasir" | null = null;
   if (userId && (isDashboard || isLogin)) {
     const { data: profile } = await supabase
       .from("profiles")
       .select("role, is_active")
       .eq("id", userId)
       .maybeSingle();
-    isAdmin = profile?.role === "admin" && profile.is_active;
+    if (profile?.is_active && (profile.role === "admin" || profile.role === "kasir")) {
+      role = profile.role;
+    }
   }
 
   const redirectTo = (path: string) => {
@@ -51,13 +53,26 @@ export async function updateSession(request: NextRequest) {
     return redirect;
   };
 
-  if (isDashboard && !isAdmin) {
-    // Login tapi bukan admin (atau sudah dinonaktifkan): keluarkan sesinya.
+  // Halaman awal setelah login: admin ke dashboard, kasir langsung ke kasir.
+  const home = role === "admin" ? "/dashboard" : "/dashboard/transaksi/new";
+
+  if (isDashboard && !role) {
+    // Belum login, akun dinonaktifkan, atau profil tidak ada: keluarkan sesinya.
     if (userId) await supabase.auth.signOut();
     return redirectTo("/login");
   }
-  if (isLogin && isAdmin) {
-    return redirectTo("/dashboard");
+  if (isLogin && role) {
+    return redirectTo(home);
+  }
+
+  // Area khusus admin. Menu juga disembunyikan untuk kasir, ini penjaga di sisi server.
+  const adminOnly =
+    pathname === "/dashboard" ||
+    ["/dashboard/products", "/dashboard/category", "/dashboard/users"].some(
+      (p) => pathname === p || pathname.startsWith(`${p}/`),
+    );
+  if (isDashboard && role === "kasir" && adminOnly) {
+    return redirectTo(home);
   }
 
   return response;

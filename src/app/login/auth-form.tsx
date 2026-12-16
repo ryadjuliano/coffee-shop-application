@@ -11,8 +11,8 @@ export function AuthForm() {
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h1 className="text-xl font-semibold">Masuk sebagai admin</h1>
-      <p className="mt-1 text-sm text-slate-500">Kelola transaksi dan menu kopi.</p>
+      <h1 className="text-xl font-semibold">Masuk</h1>
+      <p className="mt-1 text-sm text-slate-500">Untuk admin dan kasir Kopinobori.</p>
 
       <form action={action} className="mt-6 space-y-4">
         <label className="block space-y-1">

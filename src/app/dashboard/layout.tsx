@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { logout } from "../login/actions";
 import { AdminInfo } from "./admin-info";
-import { Nav } from "./nav";
+import { SideNav } from "./side-nav";
 
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   return (
@@ -10,8 +10,10 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
         <span className="px-3 text-lg font-bold">
           Kopinobori<span className="text-amber-700">POS</span>
         </span>
-        <Nav />
-        <div className="mt-auto hidden border-t border-slate-200 px-3 pt-4 md:block">
+        <Suspense fallback={<div className="h-24 animate-pulse rounded bg-slate-100" />}>
+          <SideNav />
+        </Suspense>
+        <div className="mt-auto border-t border-slate-200 px-3 pt-4">
           <Suspense fallback={<div className="h-9 animate-pulse rounded bg-slate-100" />}>
             <AdminInfo />
           </Suspense>
